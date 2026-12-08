@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clínica Lab Norte - Etapa 1</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #1e6fb8;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dce3ec;
+      --success-bg: #e6f4ea;
+      --success-text: #137333;
+      --error-bg: #fce8e6;
+      --error-text: #c5221f;
+      --warn-bg: #fef7e0;
+      --warn-text: #b06000;
+    }
+
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header span { font-size: 13px; opacity: 0.9; }
+
+    nav {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      padding: 10px 24px;
+    }
+    nav button {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--text);
+    }
+    nav button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main { max-width: 1050px; margin: 24px auto; padding: 0 16px 40px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    h2 { margin-top: 0; color: var(--primary); font-size: 18px; }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    input, select {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .filters input { flex: 1; min-width: 220px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .study-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: #e8f0fe;
+      color: var(--primary);
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .price { font-size: 18px; font-weight: bold; color: var(--primary); margin: 8px 0; }
+    .prep { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .btn:hover { background: var(--primary-light); }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #d1d5db; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: bold; }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      display: none;
+    }
+    .alert.error { background: var(--error-bg); color: var(--error-text); display: block; }
+    .alert.success { background: var(--success-bg); color: var(--success-text); display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+    th { background: #f0f4f8; color: var(--primary); }
+
+    .status-pago { background: var(--warn-bg); color: var(--warn-text); padding: 3px 8px; border-radius: 4px; font-weight: bold; }
+    .status-muestra { background: #e8f0fe; color: var(--primary); padding: 3px 8px; border-radius: 4px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Clínica Lab Norte</h1>
+      <span>Etapa 1: Catálogo de estudios, agendamiento y registro de orden</span>
+    </div>
+    <span>Paciente / Recepcionista</span>
+  </header>
+
+  <nav>
+    <button id="tab-catalogo" class="active" onclick="cambiarVista('catalogo')">Catálogo de Estudios</button>
+    <button id="tab-agendar" onclick="cambiarVista('agendar')">Agendar Cita / Nueva Orden</button>
+    <button id="tab-ordenes" onclick="cambiarVista('ordenes')">Órdenes Generadas (<span id="count-ordenes">0</span>)</button>
+  </nav>
+
+  <main>
+    <!-- MÓDULO 1: CATÁLOGO DE ESTUDIOS -->
+    <section id="vista-catalogo" class="section active">
+      <div class="card">
+        <h2>Catálogo de Estudios Clínicos</h2>
+        <div class="filters">
+          <input type="text" id="buscador" placeholder="Buscar estudio por nombre..." oninput="filtrarEstudios()" />
+          <select id="filtro-categoria" onchange="filtrarEstudios()">
+            <option value="">Todas las categorías</option>
+            <option value="Hematología">Hematología</option>
+            <option value="Química Clínica">Química Clínica</option>
+            <option value="Uroanálisis">Uroanálisis</option>
+            <option value="Inmunología">Inmunología</option>
+          </select>
+          <button class="btn btn-secondary" onclick="limpiarFiltros()">Limpiar filtro</button>
+        </div>
+
+        <div id="mensaje-catalogo" class="alert"></div>
+        <div id="grid-estudios" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: AGENDAR CITA / NUEVA ORDEN -->
+    <section id="vista-agendar" class="section">
+      <div class="card">
+        <h2>Agendar Cita y Generar Orden de Estudio</h2>
+        <div id="mensaje-agendar" class="alert"></div>
+
+        <form id="form-orden" onsubmit="generarOrden(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="select-estudio">Estudio Clínico *</label>
+              <select id="select-estudio" onchange="mostrarRequisitosSeleccionado()"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="select-sucursal">Sucursal *</label>
+              <select id="select-sucursal">
+                <option value="Sucursal Norte">Sucursal Norte (Av. Universidad #450)</option>
+                <option value="Sucursal Centro">Sucursal Centro (Calle Victoria #120)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="input-fecha">Fecha de la Cita *</label>
+              <input type="date" id="input-fecha" />
+            </div>
+
+            <div class="form-group">
+              <label for="select-hora">Horario Disponible *</label>
+              <select id="select-hora">
+                <option value="07:00">07:00 AM</option>
+                <option value="07:30">07:30 AM</option>
+                <option value="08:00">08:00 AM</option>
+                <option value="08:30">08:30 AM</option>
+                <option value="09:00">09:00 AM</option>
+                <option value="09:30">09:30 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="10:30">10:30 AM</option>
+                <option value="11:00">11:00 AM</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="input-nombre">Nombre Completo del Paciente *</label>
+              <input type="text" id="input-nombre" placeholder="Ej. Juan Pérez López" />
+            </div>
+
+            <div class="form-group">
+              <label for="input-telefono">Teléfono *</label>
+              <input type="tel" id="input-telefono" placeholder="Ej. 8441234567" />
+            </div>
+
+            <div class="form-group">
+              <label for="input-correo">Correo Electrónico *</label>
+              <input type="email" id="input-correo" placeholder="Ej. paciente@correo.com" />
+            </div>
+
+            <div class="form-group">
+              <label for="select-estado">Estado Inicial de la Orden *</label>
+              <select id="select-estado">
+                <option value="PENDIENTE_PAGO">PENDIENTE_PAGO (Pagar en sucursal)</option>
+                <option value="PENDIENTE_MUESTRA">PENDIENTE_MUESTRA (Pago confirmado)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="info-preparacion" class="prep" style="margin-top: 14px; padding: 10px; background: #f8fafc; border-radius: 6px; border: 1px solid var(--border);"></div>
+
+          <div style="margin-top: 16px;">
+            <button type="submit" class="btn">Generar Orden de Estudio</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- COMPROBANTE DE ORDEN GENERADA -->
+      <div id="comprobante-card" class="card" style="display: none; border-left: 5px solid var(--primary);">
+        <h2>Comprobante de Orden Generada</h2>
+        <div id="comprobante-contenido"></div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: ÓRDENES GENERADAS -->
+    <section id="vista-ordenes" class="section">
+      <div class="card">
+        <h2>Historial de Órdenes Registradas</h2>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Paciente</th>
+                <th>Estudio</th>
+                <th>Sucursal</th>
+                <th>Fecha y Hora</th>
+                <th>Total</th>
+                <th>Estado Inicial</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-ordenes"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Catálogo inicial de estudios clínicos (ServicioCatalogo)
+    const catalogoEstudios = [
+      {
+        id: 1,
+        nombre: "Biometría Hemática Completa",
+        categoria: "Hematología",
+        precio: 250,
+        duracion: 15,
+        requisitos: "Ayuno recomendado de 4 a 6 horas. Evitar ejercicio intenso antes de la toma."
+      },
+      {
+        id: 2,
+        nombre: "Química Sanguínea de 6 Elementos",
+        categoria: "Química Clínica",
+        precio: 420,
+        duracion: 20,
+        requisitos: "Ayuno estricto de 8 a 12 horas (solo agua natural permitida)."
+      },
+      {
+        id: 3,
+        nombre: "Perfil Lipídico Completo",
+        categoria: "Química Clínica",
+        precio: 380,
+        duracion: 20,
+        requisitos: "Ayuno estricto de 12 horas. No ingerir alcohol 24 horas antes."
+      },
+      {
+        id: 4,
+        nombre: "Examen General de Orina (EGO)",
+        categoria: "Uroanálisis",
+        precio: 160,
+        duracion: 10,
+        requisitos: "Recolectar la primera orina de la mañana en frasco estéril."
+      },
+      {
+        id: 5,
+        nombre: "Perfil Tiroideo Completo",
+        categoria: "Inmunología",
+        precio: 690,
+        duracion: 20,
+        requisitos: "Ayuno de 8 horas. Indicar si toma medicamentos para la tiroides."
+      },
+      {
+        id: 6,
+        nombre: "Glucosa en Ayuno",
+        categoria: "Química Clínica",
+        precio: 120,
+        duracion: 10,
+        requisitos: "Ayuno estricto de 8 a 10 horas antes de acudir a sucursal."
+      }
+    ];
+
+    // Persistencia local de órdenes
+    let ordenes = JSON.parse(localStorage.getItem("cln_ordenes")) || [];
+
+    function cambiarVista(vista) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("vista-" + vista).classList.add("active");
+      document.getElementById("tab-" + vista).classList.add("active");
+      if (vista === "ordenes") renderizarOrdenes();
+    }
+
+    function renderizarCatalogo(lista) {
+      const grid = document.getElementById("grid-estudios");
+      const alerta = document.getElementById("mensaje-catalogo");
+      grid.innerHTML = "";
+
+      if (lista.length === 0) {
+        alerta.className = "alert error";
+        alerta.textContent = "No se encontraron estudios con ese criterio";
+        return;
+      }
+
+      alerta.className = "alert";
+      alerta.textContent = "";
+
+      lista.forEach(est => {
+        const card = document.createElement("div");
+        card.className = "study-card";
+        card.innerHTML = `
+          <div>
+            <span class="badge">${est.categoria}</span>
+            <h3 style="margin: 4px 0;">${est.nombre}</h3>
+            <div class="price">$${est.precio.toFixed(2)} MXN</div>
+            <div class="prep"><strong>Duración:</strong> ${est.duracion} min<br><strong>Preparación:</strong> ${est.requisitos}</div>
+          </div>
+          <button class="btn" onclick="irAAgendar(${est.id})">Agendar este estudio</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filtrarEstudios() {
+      const texto = document.getElementById("buscador").value.toLowerCase().trim();
+      const cat = document.getElementById("filtro-categoria").value;
+      const filtrados = catalogoEstudios.filter(e =>
+        e.nombre.toLowerCase().includes(texto) && (cat === "" || e.categoria === cat)
+      );
+      renderizarCatalogo(filtrados);
+    }
+
+    function limpiarFiltros() {
+      document.getElementById("buscador").value = "";
+      document.getElementById("filtro-categoria").value = "";
+      renderizarCatalogo(catalogoEstudios);
+    }
+
+    function irAAgendar(idEstudio) {
+      document.getElementById("select-estudio").value = idEstudio;
+      mostrarRequisitosSeleccionado();
+      cambiarVista("agendar");
+    }
+
+    function cargarSelectEstudios() {
+      const select = document.getElementById("select-estudio");
+      select.innerHTML = catalogoEstudios.map(e =>
+        `<option value="${e.id}">${e.nombre} - $${e.precio.toFixed(2)}</option>`
+      ).join("");
+      mostrarRequisitosSeleccionado();
+    }
+
+    function mostrarRequisitosSeleccionado() {
+      const id = parseInt(document.getElementById("select-estudio").value);
+      const estudio = catalogoEstudios.find(e => e.id === id);
+      if (estudio) {
+        document.getElementById("info-preparacion").innerHTML =
+          `<strong>Requisitos de preparación para ${estudio.nombre}:</strong> ${estudio.requisitos}`;
+      }
+    }
+
+    // Reglas de negocio (ServicioDisponibilidad)
+    function validarHorarioNoEmpalmado(sucursal, fecha, hora) {
+      return !ordenes.some(o => o.sucursal === sucursal && o.fecha === fecha && o.hora === hora);
+    }
+
+    function generarFolioUnico() {
+      const numero = String(ordenes.length + 1).padStart(4, "0");
+      return `CLN-2026-${numero}`;
+    }
+
+    function generarOrden(e) {
+      e.preventDefault();
+      const alerta = document.getElementById("mensaje-agendar");
+      const idEstudio = parseInt(document.getElementById("select-estudio").value);
+      const sucursal = document.getElementById("select-sucursal").value;
+      const fecha = document.getElementById("input-fecha").value;
+      const hora = document.getElementById("select-hora").value;
+      const nombre = document.getElementById("input-nombre").value.trim();
+      const telefono = document.getElementById("input-telefono").value.trim();
+      const correo = document.getElementById("input-correo").value.trim();
+      const estado = document.getElementById("select-estado").value;
+
+      // Alternativa 2: Campos obligatorios vacíos
+      if (!nombre || !telefono || !correo || !fecha) {
+        alerta.className = "alert error";
+        alerta.textContent = "Por favor complete todos los campos obligatorios del paciente";
+        return;
+      }
+
+      // Alternativa 3: Fecha anterior al día actual
+      const hoy = new Date().toISOString().split("T")[0];
+      if (fecha < hoy) {
+        alerta.className = "alert error";
+        alerta.textContent = "No se pueden agendar citas en fechas pasadas";
+        return;
+      }
+
+      // Alternativa 1: Validación de horario no empalmado
+      if (!validarHorarioNoEmpalmado(sucursal, fecha, hora)) {
+        alerta.className = "alert error";
+        alerta.textContent = "Horario no disponible: ya existe una cita agendada en esta sucursal y horario";
+        return;
+      }
+
+      const estudio = catalogoEstudios.find(est => est.id === idEstudio);
+      const nuevaOrden = {
+        folio: generarFolioUnico(),
+        paciente: nombre,
+        telefono,
+        correo,
+        estudio: estudio.nombre,
+        precio: estudio.precio,
+        sucursal,
+        fecha,
+        hora,
+        estado
+      };
+
+      ordenes.push(nuevaOrden);
+      localStorage.setItem("cln_ordenes", JSON.stringify(ordenes));
+      actualizarContador();
+
+      alerta.className = "alert success";
+      alerta.textContent = `Orden ${nuevaOrden.folio} generada exitosamente.`;
+
+      const comp = document.getElementById("comprobante-card");
+      comp.style.display = "block";
+      document.getElementById("comprobante-contenido").innerHTML = `
+        <p><strong>Folio Único:</strong> ${nuevaOrden.folio}</p>
+        <p><strong>Paciente:</strong> ${nuevaOrden.paciente} (${nuevaOrden.correo} / ${nuevaOrden.telefono})</p>
+        <p><strong>Estudio:</strong> ${nuevaOrden.estudio} — <strong>Total:</strong> $${nuevaOrden.precio.toFixed(2)} MXN</p>
+        <p><strong>Sucursal y Cita:</strong> ${nuevaOrden.sucursal} el ${nuevaOrden.fecha} a las ${nuevaOrden.hora}</p>
+        <p><strong>Estado Inicial:</strong> <span class="${nuevaOrden.estado === 'PENDIENTE_PAGO' ? 'status-pago' : 'status-muestra'}">${nuevaOrden.estado}</span></p>
+      `;
+
+      document.getElementById("input-nombre").value = "";
+      document.getElementById("input-telefono").value = "";
+      document.getElementById("input-correo").value = "";
+    }
+
+    function renderizarOrdenes() {
+      const tbody = document.getElementById("tabla-ordenes");
+      if (ordenes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#6b7280;">Aún no hay órdenes registradas.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = ordenes.map(o => `
+        <tr>
+          <td><strong>${o.folio}</strong></td>
+          <td>${o.paciente}</td>
+          <td>${o.estudio}</td>
+          <td>${o.sucursal}</td>
+          <td>${o.fecha} ${o.hora}</td>
+          <td>$${o.precio.toFixed(2)}</td>
+          <td><span class="${o.estado === 'PENDIENTE_PAGO' ? 'status-pago' : 'status-muestra'}">${o.estado}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function actualizarContador() {
+      document.getElementById("count-ordenes").textContent = ordenes.length;
+    }
+
+    // Inicialización
+    document.getElementById("input-fecha").value = new Date().toISOString().split("T")[0];
+    cargarSelectEstudios();
+    renderizarCatalogo(catalogoEstudios);
+    actualizarContador();
+  </script>
+</body>
+</html>
